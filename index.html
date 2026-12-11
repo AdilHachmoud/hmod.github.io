@@ -1729,7 +1729,7 @@
         await idbClear('entries');
         for (const item of data.entries) await idbPut('entries', item);
         if (data.settings) {
-          settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          settings = { ...DEFAULT_SETTINGS, ...data.settings, unit: settings.unit };
           await idbPut('meta', { key: 'settings', value: settings });
         }
         entries = (await idbGetAll('entries')).sort((a, b) => parseLocalDT(b.date) - parseLocalDT(a.date));
@@ -1737,6 +1737,8 @@
         syncUIUnits();
         syncOptionalFields();
         renderLastBadge();
+        renderHistory();
+        checkBackupNotice();       
         showToast('Sauvegarde restaurée');
       } catch {
         alert('Fichier de sauvegarde invalide.');
