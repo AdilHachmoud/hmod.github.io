@@ -7,8 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>GlycoSuivi — Suivi Glycémique</title>
-  <!-- Pour déploiement PWA complet, décommentez la ligne suivante : -->
-   <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #F8FAFC;
@@ -86,7 +85,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px 16px;
       margin-bottom: 12px;
     }
     .card-header {
@@ -105,31 +104,45 @@
       letter-spacing: 0.03em;
     }
 
-    /* Saisie glycémie */
+    /* Zone de saisie glycémie pleine largeur + unité intégrée en bas à droite */
     .gly-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      position: relative;
+      width: 100%;
       margin-bottom: 14px;
     }
     .gly-input {
-      flex: 1;
-      font-size: 2rem !important;
+      width: 100%;
+      font-size: 2.2rem !important;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       text-align: center;
-      padding: 10px 12px;
+      padding: 16px 68px 22px 68px;
       border: 1.5px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--bg);
       color: var(--text);
     }
+    .gly-input::placeholder {
+      color: #CBD5E1;
+      font-weight: 400;
+      font-size: 1.35rem;
+      opacity: 1;
+    }
     .gly-input:focus { border-color: var(--accent); background: #fff; outline: none; }
-    .gly-unit { font-size: 1rem; font-weight: 600; color: var(--muted); min-width: 52px; }
+    .gly-unit {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #94A3B8;
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
 
     label.lbl {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
@@ -137,10 +150,10 @@
 
     input, select {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 16px; /* Empêche le zoom auto iOS */
+      font-size: 16px; /* Évite le zoom auto iOS */
       font-family: inherit;
       color: var(--text);
       background: var(--surface);
@@ -165,11 +178,37 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .optional-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
 
     @media (max-width: 500px) {
       .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Switch / Option paramétrable */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      cursor: pointer;
+    }
+    .toggle-row:last-of-type { margin-bottom: 10px; }
+    .toggle-info { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .toggle-sub { font-size: 0.74rem; color: var(--muted); }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Boutons sobres */
@@ -194,15 +233,33 @@
     .btn-danger { background: var(--hypo-bg); color: var(--hypo); border-color: #FECACA; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
 
+    .form-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-tool-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-tool-btn:active { background: var(--surface-alt); }
+
     /* Statuts cliniques */
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 5px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .badge-hypo { background: var(--hypo-bg); color: var(--hypo); border: 1px solid #FECACA; }
     .badge-target { background: var(--target-bg); color: var(--target); border: 1px solid #BBF7D0; }
@@ -242,7 +299,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Graphique Boursier / Clinique */
+    /* Graphique */
     .segmented {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -343,33 +400,96 @@
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .line-sample { width: 16px; height: 2px; display: inline-block; }
 
-    /* Journal */
-    .log-item {
+    /* Filtres Journal */
+    .history-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-filter-row2 {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    /* Journal compact regroupé par jour */
+    .day-group { margin-bottom: 10px; }
+    .day-group:last-child { margin-bottom: 0; }
+    .day-header {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 5px 8px;
+      border-radius: 6px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
+      align-items: center;
+      margin-bottom: 2px;
     }
-    .log-item:last-child { border-bottom: none; }
-    .log-val { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .log-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .log-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-    .tag {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.72rem;
+    .day-header span.day-count { font-weight: 500; font-size: 0.72rem; }
+
+    .log-row {
+      padding: 6px 4px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .log-row:last-child { border-bottom: none; }
+    .log-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .log-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       color: var(--text);
+    }
+    .log-val small {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .log-time {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .log-ctx {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .log-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      padding-left: 2px;
+    }
+    .log-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
     }
     .icon-btn {
       background: none; border: none; color: var(--muted);
-      cursor: pointer; padding: 6px; border-radius: 6px;
+      cursor: pointer; padding: 5px; border-radius: 6px;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .icon-btn:hover { color: var(--hypo); background: var(--hypo-bg); }
+    .icon-btn.edit:hover { color: var(--accent); background: var(--accent-soft); }
+    .icon-btn.del:hover { color: var(--hypo); background: var(--hypo-bg); }
 
     /* Alerte sauvegarde */
     .notice-bar {
@@ -427,7 +547,7 @@
       #view-add, #view-settings { display: none !important; }
       .card { border: 1px solid #CBD5E1; break-inside: avoid; }
       .print-only { display: block; border-bottom: 2px solid #0F172A; padding-bottom: 8px; margin-bottom: 14px; }
-      .icon-btn { display: none; }
+      .log-actions { display: none; }
     }
   </style>
 </head>
@@ -440,7 +560,7 @@
     </svg>
     <span>GlycoSuivi</span>
   </div>
-  <button type="button" class="unit-pill" id="header-unit" onclick="switchView('settings')">g/L</button>
+  <button type="button" class="unit-pill" id="header-unit" onclick="switchView('settings')">mg/dL</button>
 </header>
 
 <div id="toast"></div>
@@ -456,18 +576,18 @@
     <button type="button" class="btn btn-outline btn-sm" onclick="switchView('settings')">Sauvegarder</button>
   </div>
 
-  <!-- VUE 1 : SAISIE -->
+  <!-- VUE 1 : SAISIE / ÉDITION -->
   <section id="view-add" class="view active">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">Nouvelle mesure</h2>
+        <h2 class="card-title" id="form-card-title">Nouvelle mesure</h2>
         <span id="last-reading-badge"></span>
       </div>
 
       <form id="entry-form">
         <div class="gly-row">
-          <input type="text" inputmode="decimal" id="inp-gly" class="gly-input" placeholder="1.10" required />
-          <span class="gly-unit" id="form-unit-label">g/L</span>
+          <input type="text" inputmode="decimal" id="inp-gly" class="gly-input" placeholder="ex. 105" autofocus required />
+          <span class="gly-unit" id="form-unit-label">mg/dL</span>
         </div>
 
         <label class="lbl">Contexte</label>
@@ -480,16 +600,16 @@
           <button type="button" class="chip" data-val="Autre">Autre</button>
         </div>
 
-        <div class="grid-3">
-          <div>
+        <div class="optional-metrics" id="optional-metrics-row" style="display:none;">
+          <div id="wrap-bolus" style="display:none;">
             <label class="lbl">Ins. rapide (U)</label>
             <input type="text" inputmode="decimal" id="inp-bolus" placeholder="0" />
           </div>
-          <div>
+          <div id="wrap-basal" style="display:none;">
             <label class="lbl">Ins. lente (U)</label>
             <input type="text" inputmode="decimal" id="inp-basal" placeholder="0" />
           </div>
-          <div>
+          <div id="wrap-carbs" style="display:none;">
             <label class="lbl">Glucides (g)</label>
             <input type="text" inputmode="numeric" id="inp-carbs" placeholder="0" />
           </div>
@@ -506,15 +626,11 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="margin-top:4px;">Enregistrer la mesure</button>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="btn-cancel-edit" style="display:none; flex:1;" onclick="cancelEdit()">Annuler</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-entry" style="flex:2;">Enregistrer la mesure</button>
+        </div>
       </form>
-    </div>
-
-    <div class="card" id="empty-demo-card" style="display:none; text-align:center;">
-      <p style="margin:0 0 10px; color:var(--muted); font-size:0.85rem;">
-        Aucune mesure enregistrée. Saisissez une première valeur ou chargez un jeu de test sur 10 jours pour explorer les graphiques comparatifs.
-      </p>
-      <button type="button" class="btn btn-outline btn-sm" onclick="loadDemoData()">Charger des données d'exemple</button>
     </div>
   </section>
 
@@ -538,7 +654,6 @@
         </button>
       </div>
 
-      <!-- Comparaison uniquement en mode Jour -->
       <div class="compare-bar" id="compare-bar">
         <span style="font-weight:600; color:var(--muted);">Comparer :</span>
         <button type="button" class="chip" id="cmp-prev-btn" onclick="toggleComparePrev()">Veille (J-1)</button>
@@ -551,7 +666,6 @@
       </div>
 
       <div class="chart-box" id="chart-container"></div>
-
       <div class="chart-legend" id="chart-legend"></div>
     </div>
 
@@ -564,7 +678,7 @@
       <div class="grid-4">
         <div class="kpi">
           <div class="kpi-val" id="stat-avg">--</div>
-          <div class="kpi-lbl">Moyenne (<span class="u-txt">g/L</span>)</div>
+          <div class="kpi-lbl">Moyenne (<span class="u-txt">mg/dL</span>)</div>
         </div>
         <div class="kpi">
           <div class="kpi-val" id="stat-hba1c">--</div>
@@ -596,42 +710,54 @@
     </div>
   </section>
 
-  <!-- VUE 3 : JOURNAL & EXPORT -->
+  <!-- VUE 3 : JOURNAL COMPACT & EXPORT -->
   <section id="view-history" class="view">
-    <div class="card no-print">
-      <div class="card-header">
-        <h2 class="card-title">Rapports cliniques</h2>
-      </div>
-      <div class="grid-2" style="margin-bottom:0;">
-        <button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="printReport()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          Imprimer / PDF
-        </button>
-        <button type="button" class="btn btn-outline btn-sm" style="width:100%" onclick="exportCSV()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          Export CSV
-        </button>
-      </div>
-    </div>
-
     <div class="card">
       <div class="card-header">
         <h2 class="card-title">Historique</h2>
-        <select id="filter-context" class="no-print" style="width:auto; padding:5px 8px; font-size:0.8rem;" onchange="renderHistory()">
-          <option value="ALL">Tous contextes</option>
-          <option value="À jeun">À jeun</option>
-          <option value="Avant repas">Avant repas</option>
-          <option value="Après repas">Après repas</option>
-          <option value="Coucher">Coucher</option>
-          <option value="Sport">Sport</option>
-          <option value="Autre">Autre</option>
-        </select>
+        <div class="header-actions no-print">
+          <button type="button" class="icon-tool-btn" title="Imprimer / PDF" aria-label="Imprimer ou exporter en PDF" onclick="printReport()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          </button>
+          <button type="button" class="icon-tool-btn" title="Exporter en CSV" aria-label="Exporter en CSV" onclick="exportCSV()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          </button>
+        </div>
       </div>
+
+      <div class="history-filters no-print">
+        <div>
+          <label class="lbl">Du</label>
+          <input type="date" id="filter-date-from" onchange="renderHistory()" />
+        </div>
+        <div>
+          <label class="lbl">Au</label>
+          <input type="date" id="filter-date-to" onchange="renderHistory()" />
+        </div>
+        <div class="history-filter-row2">
+          <div style="flex:1;">
+            <label class="lbl">Contexte</label>
+            <select id="filter-context" onchange="renderHistory()">
+              <option value="ALL">Tous contextes</option>
+              <option value="À jeun">À jeun</option>
+              <option value="Avant repas">Avant repas</option>
+              <option value="Après repas">Après repas</option>
+              <option value="Coucher">Coucher</option>
+              <option value="Sport">Sport</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <button type="button" class="icon-tool-btn" id="btn-reset-filters" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" style="display:none; height:38px;" onclick="resetHistoryFilters()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
       <div id="history-list"></div>
     </div>
   </section>
 
-  <!-- VUE 4 : RÉGLAGES & STOCKAGE -->
+  <!-- VUE 4 : RÉGLAGES & SAUVEGARDE -->
   <section id="view-settings" class="view">
     <div class="card">
       <div class="card-header">
@@ -640,32 +766,47 @@
 
       <label class="lbl">Unité de mesure</label>
       <select id="set-unit" style="margin-bottom:12px;">
-        <option value="g/L">g/L (ex: 1.10 g/L)</option>
-        <option value="mg/dL">mg/dL (ex: 110 mg/dL)</option>
-        <option value="mmol/L">mmol/L (ex: 6.1 mmol/L)</option>
+        <option value="mg/dL">mg/dL (ex. 105 mg/dL)</option>
+        <option value="g/L">g/L (ex. 1.05 g/L)</option>
+        <option value="mmol/L">mmol/L (ex. 5.8 mmol/L)</option>
       </select>
 
       <div class="grid-2">
         <div>
-          <label class="lbl">Seuil Hypoglycémie (<span class="u-txt">g/L</span>)</label>
+          <label class="lbl">Seuil Hypoglycémie</label>
           <input type="text" inputmode="decimal" id="set-hypo" />
         </div>
         <div>
-          <label class="lbl">Seuil Hyperglycémie (<span class="u-txt">g/L</span>)</label>
+          <label class="lbl">Seuil Hyperglycémie</label>
           <input type="text" inputmode="decimal" id="set-hyper" />
         </div>
       </div>
+
+      <label class="toggle-row">
+        <div>
+          <div class="toggle-info">Saisie d'insuline</div>
+          <div class="toggle-sub">Afficher les champs insuline rapide et lente</div>
+        </div>
+        <input type="checkbox" id="set-track-insulin" />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <div class="toggle-info">Saisie des glucides</div>
+          <div class="toggle-sub">Afficher le champ glucides (g)</div>
+        </div>
+        <input type="checkbox" id="set-track-carbs" />
+      </label>
 
       <button type="button" class="btn btn-primary" onclick="saveSettings()">Enregistrer les paramètres</button>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title">Persistance & Sauvegarde locale</h2>
+        <h2 class="card-title">Sauvegarde et restauration</h2>
       </div>
       <div style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-        <div>Moteur : <strong>IndexedDB</strong> (<span id="persist-status">Vérification...</span>)</div>
-        <div>Dernière sauvegarde JSON : <strong id="last-backup-label">Jamais</strong></div>
+        Dernière sauvegarde : <strong id="last-backup-label">Jamais</strong>
       </div>
 
       <button type="button" class="btn btn-outline" style="margin-bottom:8px;" onclick="exportJSON()">Télécharger une sauvegarde (JSON)</button>
@@ -697,7 +838,7 @@
 
 <script>
   // =========================================================
-  // 1. COUCHE INDEXEDDB & PERSISTANCE NAVIGATEUR
+  // 1. COUCHE INDEXEDDB & PERSISTANCE
   // =========================================================
   const DB_NAME = 'GlycoSuiviDB';
   const DB_VERSION = 1;
@@ -767,31 +908,37 @@
   }
 
   async function requestPersistence() {
-    const label = document.getElementById('persist-status');
     if (navigator.storage && navigator.storage.persist) {
-      let persisted = await navigator.storage.persisted();
-      if (!persisted) persisted = await navigator.storage.persist();
-      label.textContent = persisted ? 'Stockage persistant activé' : 'Mode standard (installez en PWA pour protéger)';
-    } else {
-      label.textContent = 'Stockage local standard';
+      try {
+        const persisted = await navigator.storage.persisted();
+        if (!persisted) await navigator.storage.persist();
+      } catch {}
     }
   }
 
   // =========================================================
   // 2. ÉTAT APPLICATION & UTILITAIRES
   // =========================================================
-  let settings = { unit: 'g/L', hypoMgdl: 70, hyperMgdl: 180 };
+  const DEFAULT_SETTINGS = {
+    unit: 'mg/dL',
+    hypoMgdl: 70,
+    hyperMgdl: 180,
+    trackInsulin: false,
+    trackCarbs: false
+  };
+
+  let settings = { ...DEFAULT_SETTINGS };
   let entries = [];
   let lastBackupDate = null;
   let selectedContext = 'À jeun';
+  let editingId = null;
 
-  // État du graphique
   let chartState = {
-    scale: 'day',       // 'day' | 'week' | 'month' | 'all'
+    scale: 'day',
     anchorDate: new Date(),
     comparePrev: false,
     compareAvg7: false,
-    primaryPts: []      // Points tracés à l'écran pour le réticule
+    primaryPts: []
   };
 
   function parseLocalDT(str) {
@@ -837,52 +984,36 @@
     t.style.display = 'block';
     setTimeout(() => t.style.display = 'none', 2400);
   }
+  function focusGlyInput() {
+    const inp = document.getElementById('inp-gly');
+    if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 40);
+  }
 
   // =========================================================
-  // 3. INITIALISATION & MIGRATION
+  // 3. INITIALISATION & ACTUALISATION DATE/HEURE
   // =========================================================
   async function init() {
     await openDB();
     await requestPersistence();
 
-    // Migration transparente depuis v1 (localStorage) si besoin
-    const existing = await idbGetAll('entries');
-    if (existing.length === 0) {
-      const legacy = localStorage.getItem('glycosuivi_entries_v1');
-      if (legacy) {
-        try {
-          const parsed = JSON.parse(legacy);
-          for (const item of parsed) await idbPut('entries', item);
-        } catch {}
-      }
-      const legacySet = localStorage.getItem('glycosuivi_settings_v1');
-      if (legacySet) {
-        try { await idbPut('meta', { key: 'settings', value: JSON.parse(legacySet) }); } catch {}
-      }
-    }
-
     entries = (await idbGetAll('entries')).sort((a, b) => parseLocalDT(b.date) - parseLocalDT(a.date));
     const savedSettings = await idbGet('meta', 'settings');
-    if (savedSettings) settings = savedSettings;
+    if (savedSettings) settings = { ...DEFAULT_SETTINGS, ...savedSettings };
     lastBackupDate = await idbGet('meta', 'lastBackup');
 
-    // Si des données existent, ancrer le mode Jour sur la date de la dernière mesure
     if (entries.length > 0) {
       chartState.anchorDate = startOfDay(parseLocalDT(entries[0].date));
     }
 
     setNowDate();
     syncUIUnits();
+    syncOptionalFields();
     renderLastBadge();
-    checkEmptyState();
     checkBackupNotice();
+    focusGlyInput();
 
     document.querySelectorAll('#context-chips .chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#context-chips .chip').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        selectedContext = btn.dataset.val;
-      });
+      btn.addEventListener('click', () => selectContextChip(btn.dataset.val));
     });
 
     document.getElementById('entry-form').addEventListener('submit', handleAddEntry);
@@ -891,38 +1022,68 @@
       document.getElementById('set-hypo').value = fromMgdl(settings.hypoMgdl, u);
       document.getElementById('set-hyper').value = fromMgdl(settings.hyperMgdl, u);
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !editingId && !document.getElementById('inp-gly').value) {
+        setNowDate();
+      }
+    });
+  }
+
+  function selectContextChip(val) {
+    selectedContext = val;
+    document.querySelectorAll('#context-chips .chip').forEach(b => {
+      b.classList.toggle('selected', b.dataset.val === val);
+    });
   }
 
   function setNowDate() {
     const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-    document.getElementById('inp-date').value = now.toISOString().slice(0, 16);
+    const localStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}T${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    document.getElementById('inp-date').value = localStr;
   }
 
   function syncUIUnits() {
     document.getElementById('header-unit').textContent = settings.unit;
     document.getElementById('form-unit-label').textContent = settings.unit;
     document.querySelectorAll('.u-txt').forEach(el => el.textContent = settings.unit);
-    const placeholderMap = { 'g/L': '1.10', 'mg/dL': '110', 'mmol/L': '6.1' };
+    const placeholderMap = { 'mg/dL': 'ex. 105', 'g/L': 'ex. 1.05', 'mmol/L': 'ex. 5.8' };
     document.getElementById('inp-gly').placeholder = placeholderMap[settings.unit];
 
     document.getElementById('set-unit').value = settings.unit;
     document.getElementById('set-hypo').value = fromMgdl(settings.hypoMgdl, settings.unit);
     document.getElementById('set-hyper').value = fromMgdl(settings.hyperMgdl, settings.unit);
+    document.getElementById('set-track-insulin').checked = !!settings.trackInsulin;
+    document.getElementById('set-track-carbs').checked = !!settings.trackCarbs;
   }
 
-  function switchView(name) {
+  function syncOptionalFields(forceInsulin = false, forceCarbs = false) {
+    const showIns = !!settings.trackInsulin || forceInsulin;
+    const showCarbs = !!settings.trackCarbs || forceCarbs;
+    document.getElementById('wrap-bolus').style.display = showIns ? 'block' : 'none';
+    document.getElementById('wrap-basal').style.display = showIns ? 'block' : 'none';
+    document.getElementById('wrap-carbs').style.display = showCarbs ? 'block' : 'none';
+    document.getElementById('optional-metrics-row').style.display = (showIns || showCarbs) ? 'grid' : 'none';
+  }
+
+  function switchView(name, keepForm = false) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + name).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === name));
 
+    if (name === 'add') {
+      if (!keepForm && !editingId && !document.getElementById('inp-gly').value) {
+        setNowDate();
+      }
+      focusGlyInput();
+    }
     if (name === 'stats') renderStats();
     if (name === 'history') renderHistory();
     if (name === 'settings') { syncUIUnits(); updateBackupLabel(); }
   }
 
   // =========================================================
-  // 4. CRUD MESURES
+  // 4. AJOUT, ÉDITION & SUPPRESSION
   // =========================================================
   async function handleAddEntry(e) {
     e.preventDefault();
@@ -932,46 +1093,94 @@
       return;
     }
 
+    const wasEditing = editingId;
+    const existing = wasEditing ? entries.find(item => item.id === wasEditing) : null;
+    const insVisible = document.getElementById('wrap-bolus').style.display !== 'none';
+    const carbsVisible = document.getElementById('wrap-carbs').style.display !== 'none';
+
     const entry = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      id: wasEditing || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
       mgdl: Math.round(mgdl),
       context: selectedContext,
-      bolus: parseDec(document.getElementById('inp-bolus').value),
-      basal: parseDec(document.getElementById('inp-basal').value),
-      carbs: parseDec(document.getElementById('inp-carbs').value),
+      bolus: insVisible ? parseDec(document.getElementById('inp-bolus').value) : (existing ? existing.bolus : null),
+      basal: insVisible ? parseDec(document.getElementById('inp-basal').value) : (existing ? existing.basal : null),
+      carbs: carbsVisible ? parseDec(document.getElementById('inp-carbs').value) : (existing ? existing.carbs : null),
       date: document.getElementById('inp-date').value,
       note: document.getElementById('inp-note').value.trim()
     };
 
     await idbPut('entries', entry);
-    entries.push(entry);
+    if (wasEditing) {
+      entries = entries.map(item => item.id === wasEditing ? entry : item);
+    } else {
+      entries.push(entry);
+    }
     entries.sort((a, b) => parseLocalDT(b.date) - parseLocalDT(a.date));
     chartState.anchorDate = startOfDay(parseLocalDT(entry.date));
+
+    resetFormState();
+    renderLastBadge();
+    checkBackupNotice();
+
+    if (wasEditing) {
+      showToast('Mesure mise à jour');
+      switchView('history');
+    } else {
+      showToast('Mesure enregistrée');
+      focusGlyInput();
+    }
+  }
+
+  function startEdit(id) {
+    const entry = entries.find(e => e.id === id);
+    if (!entry) return;
+
+    editingId = id;
+    document.getElementById('form-card-title').textContent = 'Modifier la mesure';
+    document.getElementById('btn-submit-entry').textContent = 'Mettre à jour';
+    document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+
+    document.getElementById('inp-gly').value = fromMgdl(entry.mgdl);
+    selectContextChip(entry.context || 'Autre');
+    document.getElementById('inp-bolus').value = entry.bolus ?? '';
+    document.getElementById('inp-basal').value = entry.basal ?? '';
+    document.getElementById('inp-carbs').value = entry.carbs ?? '';
+    document.getElementById('inp-date').value = entry.date;
+    document.getElementById('inp-note').value = entry.note || '';
+
+    syncOptionalFields(Boolean(entry.bolus || entry.basal), Boolean(entry.carbs));
+    switchView('add', true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    resetFormState();
+    switchView('history');
+  }
+
+  function resetFormState() {
+    editingId = null;
+    document.getElementById('form-card-title').textContent = 'Nouvelle mesure';
+    document.getElementById('btn-submit-entry').textContent = 'Enregistrer la mesure';
+    document.getElementById('btn-cancel-edit').style.display = 'none';
 
     document.getElementById('inp-gly').value = '';
     document.getElementById('inp-bolus').value = '';
     document.getElementById('inp-basal').value = '';
     document.getElementById('inp-carbs').value = '';
     document.getElementById('inp-note').value = '';
+    selectContextChip('À jeun');
     setNowDate();
-
-    renderLastBadge();
-    checkEmptyState();
-    checkBackupNotice();
-    showToast('Mesure enregistrée');
+    syncOptionalFields();
   }
 
   async function deleteEntry(id) {
     if (!confirm('Supprimer cette mesure ?')) return;
     await idbDelete('entries', id);
     entries = entries.filter(e => e.id !== id);
+    if (editingId === id) resetFormState();
     renderHistory();
     renderLastBadge();
-    checkEmptyState();
-  }
-
-  function checkEmptyState() {
-    document.getElementById('empty-demo-card').style.display = entries.length === 0 ? 'block' : 'none';
   }
 
   function renderLastBadge() {
@@ -1045,7 +1254,6 @@
         canNext: end < todayEnd
       };
     }
-    // Mode 'all'
     if (entries.length === 0) {
       return { start: startOfDay(new Date()), end: todayEnd, label: "Tout l'historique", canNext: false };
     }
@@ -1125,7 +1333,6 @@
 
     const overlays = [];
     if (chartState.scale === 'day') {
-      // Veille (J-1)
       if (chartState.comparePrev) {
         const dPrev = new Date(win.start);
         dPrev.setDate(dPrev.getDate() - 1);
@@ -1133,9 +1340,8 @@
         const prevPts = entries
           .filter(e => { const d = parseLocalDT(e.date); return d >= pStart && d <= pEnd; })
           .sort((a, b) => parseLocalDT(a.date) - parseLocalDT(b.date));
-        overlays.push({ name: 'Veille (J-1)', color: '#6366F1', dash: '5 4', data: prevPts, isDayProfile: true });
+        overlays.push({ name: 'Veille (J-1)', color: '#6366F1', dash: '5 4', data: prevPts });
       }
-      // Date personnalisée
       const customVal = document.getElementById('cmp-custom-date').value;
       if (customVal) {
         const [cy, cm, cd] = customVal.split('-').map(Number);
@@ -1146,10 +1352,9 @@
           .sort((a, b) => parseLocalDT(a.date) - parseLocalDT(b.date));
         overlays.push({
           name: cDate.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit' }),
-          color: '#0D9488', dash: '3 3', data: cPts, isDayProfile: true
+          color: '#0D9488', dash: '3 3', data: cPts
         });
       }
-      // Moyenne 7 jours précédents (groupée par tranches de 2h)
       if (chartState.compareAvg7) {
         const wEnd = new Date(win.start.getTime() - 1);
         const wStart = startOfDay(new Date(win.start.getFullYear(), win.start.getMonth(), win.start.getDate() - 7));
@@ -1157,21 +1362,16 @@
         const buckets = Array.from({ length: 12 }, () => []);
         hist.forEach(e => {
           const dt = parseLocalDT(e.date);
-          const bIdx = Math.min(11, Math.floor(dt.getHours() / 2));
-          buckets[bIdx].push(e.mgdl);
+          buckets[Math.min(11, Math.floor(dt.getHours() / 2))].push(e.mgdl);
         });
         const avgPts = [];
         buckets.forEach((arr, idx) => {
-          if (arr.length > 0) {
-            const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
-            avgPts.push({ hourFloat: idx * 2 + 1, mgdl: mean });
-          }
+          if (arr.length > 0) avgPts.push({ hourFloat: idx * 2 + 1, mgdl: arr.reduce((a, b) => a + b, 0) / arr.length });
         });
         overlays.push({ name: 'Moyenne 7j', color: '#94A3B8', dash: '2 3', data: avgPts, isBucketAvg: true });
       }
     }
 
-    // Calcul bornes Y
     const allVals = [
       settings.hypoMgdl, settings.hyperMgdl,
       ...primaryData.map(d => d.mgdl),
@@ -1181,12 +1381,10 @@
     const minVal = Math.min(settings.hypoMgdl - 20, ...allVals, 45);
     const yOf = (val) => padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
 
-    // Fonction X selon l'échelle
     const xOfEntry = (entry) => {
       const dt = parseLocalDT(entry.date);
       if (chartState.scale === 'day') {
-        const mins = dt.getHours() * 60 + dt.getMinutes();
-        return padL + (mins / 1440) * plotW;
+        return padL + ((dt.getHours() * 60 + dt.getMinutes()) / 1440) * plotW;
       }
       const span = Math.max(1, win.end.getTime() - win.start.getTime());
       return padL + ((dt.getTime() - win.start.getTime()) / span) * plotW;
@@ -1194,11 +1392,9 @@
 
     const yHyper = yOf(settings.hyperMgdl);
     const yHypo = yOf(settings.hypoMgdl);
-
-    // Grille Y
     const yMid = Math.round((settings.hypoMgdl + settings.hyperMgdl) / 2);
-    const yTicks = [minVal, settings.hypoMgdl, yMid, settings.hyperMgdl, maxVal];
-    const gridY = yTicks.map(v => {
+
+    const gridY = [minVal, settings.hypoMgdl, yMid, settings.hyperMgdl, maxVal].map(v => {
       const y = yOf(v).toFixed(1);
       const isThresh = (v === settings.hypoMgdl || v === settings.hyperMgdl);
       const stroke = v === settings.hypoMgdl ? '#FCA5A5' : (v === settings.hyperMgdl ? '#FCD34D' : '#E2E8F0');
@@ -1208,7 +1404,6 @@
       `;
     }).join('');
 
-    // Grille X
     let gridX = '';
     if (chartState.scale === 'day') {
       [0, 4, 8, 12, 16, 20, 24].forEach(h => {
@@ -1219,18 +1414,15 @@
         `;
       });
     } else {
-      const steps = 4;
       const span = Math.max(1, win.end.getTime() - win.start.getTime());
-      for (let i = 0; i <= steps; i++) {
-        const t = new Date(win.start.getTime() + (i / steps) * span);
-        const x = (padL + (i / steps) * plotW).toFixed(1);
-        const anchor = i === 0 ? 'start' : (i === steps ? 'end' : 'middle');
-        const lbl = t.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit' });
-        gridX += `<text x="${x}" y="${H - 7}" text-anchor="${anchor}" font-size="10.5" fill="#64748B">${lbl}</text>`;
+      for (let i = 0; i <= 4; i++) {
+        const t = new Date(win.start.getTime() + (i / 4) * span);
+        const x = (padL + (i / 4) * plotW).toFixed(1);
+        const anchor = i === 0 ? 'start' : (i === 4 ? 'end' : 'middle');
+        gridX += `<text x="${x}" y="${H - 7}" text-anchor="${anchor}" font-size="10.5" fill="#64748B">${t.toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit' })}</text>`;
       }
     }
 
-    // Tracé des séries de comparaison
     const overlaySVG = overlays.map(ov => {
       if (ov.data.length === 0) return '';
       const pts = ov.data.map(d => {
@@ -1241,20 +1433,11 @@
       });
       const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       const dots = ov.isBucketAvg ? '' : pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#fff" stroke="${ov.color}" stroke-width="1.6" />`).join('');
-      return `
-        ${pts.length > 1 ? `<polyline fill="none" stroke="${ov.color}" stroke-width="1.8" stroke-dasharray="${ov.dash}" points="${poly}" />` : ''}
-        ${dots}
-      `;
+      return `${pts.length > 1 ? `<polyline fill="none" stroke="${ov.color}" stroke-width="1.8" stroke-dasharray="${ov.dash}" points="${poly}" />` : ''}${dots}`;
     }).join('');
 
-    // Série principale
     const dotRadius = primaryData.length > 40 ? 3.2 : 4.5;
-    chartState.primaryPts = primaryData.map(e => ({
-      x: xOfEntry(e),
-      y: yOf(e.mgdl),
-      entry: e
-    }));
-
+    chartState.primaryPts = primaryData.map(e => ({ x: xOfEntry(e), y: yOf(e.mgdl), entry: e }));
     const mainPoly = chartState.primaryPts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
     const mainDots = chartState.primaryPts.map(p => {
       const st = getStatus(p.entry.mgdl);
@@ -1265,15 +1448,12 @@
       ? `<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="12" fill="#64748B">Aucune mesure sur cette période</text>`
       : '';
 
-    const svgHTML = `
+    document.getElementById('chart-container').innerHTML = `
       <svg id="gly-svg" viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
         <rect x="${padL}" y="${yHyper}" width="${plotW}" height="${Math.max(0, yHypo - yHyper)}" fill="#F0FDF4" />
-        ${gridX}
-        ${gridY}
-        ${overlaySVG}
+        ${gridX}${gridY}${overlaySVG}
         ${chartState.primaryPts.length > 1 ? `<polyline fill="none" stroke="#0F4C81" stroke-width="2.2" points="${mainPoly}" />` : ''}
-        ${mainDots}
-        ${emptyMsg}
+        ${mainDots}${emptyMsg}
         <g id="chart-crosshair" style="display:none; pointer-events:none;">
           <line id="ch-line" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0F172A" stroke-width="1" stroke-dasharray="3 3" />
           <circle id="ch-ring" cx="0" cy="0" r="7" fill="none" stroke="#0F172A" stroke-width="1.8" />
@@ -1281,12 +1461,10 @@
       </svg>
     `;
 
-    document.getElementById('chart-container').innerHTML = svgHTML;
     document.getElementById('chart-inspector').innerHTML = chartState.primaryPts.length > 0
       ? '<span>Glissez ou touchez la courbe pour inspecter un point</span>'
       : '<span>Aucune donnée à inspecter</span>';
 
-    // Légende dynamique
     const legendItems = [`<span class="legend-item"><span class="line-sample" style="background:#0F4C81"></span>Période active</span>`];
     overlays.forEach(ov => {
       legendItems.push(`<span class="legend-item"><span class="line-sample" style="border-top:2px dashed ${ov.color}"></span>${escapeHTML(ov.name)}</span>`);
@@ -1303,22 +1481,18 @@
     const inspectAt = (clientX) => {
       const rect = svg.getBoundingClientRect();
       const svgX = ((clientX - rect.left) / rect.width) * W;
-
       let best = chartState.primaryPts[0];
       let bestDist = Math.abs(best.x - svgX);
       for (let i = 1; i < chartState.primaryPts.length; i++) {
         const d = Math.abs(chartState.primaryPts[i].x - svgX);
         if (d < bestDist) { bestDist = d; best = chartState.primaryPts[i]; }
       }
-
       const ch = document.getElementById('chart-crosshair');
-      const line = document.getElementById('ch-line');
-      const ring = document.getElementById('ch-ring');
       ch.style.display = 'block';
-      line.setAttribute('x1', best.x);
-      line.setAttribute('x2', best.x);
-      ring.setAttribute('cx', best.x);
-      ring.setAttribute('cy', best.y);
+      document.getElementById('ch-line').setAttribute('x1', best.x);
+      document.getElementById('ch-line').setAttribute('x2', best.x);
+      document.getElementById('ch-ring').setAttribute('cx', best.x);
+      document.getElementById('ch-ring').setAttribute('cy', best.y);
 
       const e = best.entry;
       const dt = parseLocalDT(e.date).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
@@ -1335,49 +1509,111 @@
     let scrubbing = false;
     svg.addEventListener('pointerdown', (ev) => { scrubbing = true; inspectAt(ev.clientX); });
     svg.addEventListener('pointermove', (ev) => { if (scrubbing || ev.pointerType === 'mouse') inspectAt(ev.clientX); });
-    window.addEventListener('pointerup', () => { scrubbing = false; }, { once: false });
+    window.addEventListener('pointerup', () => { scrubbing = false; });
   }
 
   // =========================================================
-  // 6. JOURNAL & EXPORTS
+  // 6. JOURNAL COMPACT GROUPÉ PAR JOUR, FILTRES & EXPORTS
   // =========================================================
-  function renderHistory() {
+  function getFilteredHistory() {
+    const fromVal = document.getElementById('filter-date-from').value;
+    const toVal = document.getElementById('filter-date-to').value;
     const ctxFilter = document.getElementById('filter-context').value;
-    const list = entries.filter(e => ctxFilter === 'ALL' || e.context === ctxFilter);
+
+    const hasFilter = Boolean(fromVal || toVal || ctxFilter !== 'ALL');
+    document.getElementById('btn-reset-filters').style.display = hasFilter ? 'inline-flex' : 'none';
+
+    return entries.filter(e => {
+      const dayKey = e.date.slice(0, 10);
+      if (fromVal && dayKey < fromVal) return false;
+      if (toVal && dayKey > toVal) return false;
+      if (ctxFilter !== 'ALL' && e.context !== ctxFilter) return false;
+      return true;
+    });
+  }
+
+  function resetHistoryFilters() {
+    document.getElementById('filter-date-from').value = '';
+    document.getElementById('filter-date-to').value = '';
+    document.getElementById('filter-context').value = 'ALL';
+    renderHistory();
+  }
+
+  function formatDayHeader(dayKey) {
+    const today = toLocalDateStr(new Date());
+    const yestDt = new Date();
+    yestDt.setDate(yestDt.getDate() - 1);
+    const yesterday = toLocalDateStr(yestDt);
+
+    const formatted = parseLocalDT(dayKey + 'T00:00').toLocaleDateString('fr-FR', {
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+    });
+    if (dayKey === today) return `Aujourd'hui · ${formatted}`;
+    if (dayKey === yesterday) return `Hier · ${formatted}`;
+    return formatted;
+  }
+
+  function renderHistory() {
+    const list = getFilteredHistory();
     const container = document.getElementById('history-list');
 
     if (list.length === 0) {
-      container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px 0;">Aucune mesure enregistrée.</p>';
+      container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px 0;">Aucune mesure sur cette sélection.</p>';
       return;
     }
 
-    container.innerHTML = list.map(e => {
-      const st = getStatus(e.mgdl);
-      const dt = parseLocalDT(e.date).toLocaleString('fr-FR', {
-        weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
-      });
-      const tags = [`<span class="tag">${escapeHTML(e.context)}</span>`];
-      if (e.bolus) tags.push(`<span class="tag">Ins. rapide : ${e.bolus} U</span>`);
-      if (e.basal) tags.push(`<span class="tag">Ins. lente : ${e.basal} U</span>`);
-      if (e.carbs) tags.push(`<span class="tag">Glucides : ${e.carbs} g</span>`);
-      if (e.note) tags.push(`<span class="tag">${escapeHTML(e.note)}</span>`);
+    // Regroupement par jour (mise en facteur de la date)
+    const groups = new Map();
+    list.forEach(e => {
+      const dayKey = e.date.slice(0, 10);
+      if (!groups.has(dayKey)) groups.set(dayKey, []);
+      groups.get(dayKey).push(e);
+    });
 
-      return `
-        <div class="log-item">
-          <div>
-            <div>
-              <span class="log-val">${fromMgdl(e.mgdl)} <small style="font-size:0.78rem;color:var(--muted);font-weight:500;">${settings.unit}</small></span>
-              <span class="badge ${st.cls}" style="margin-left:6px;">${st.label}</span>
-            </div>
-            <div class="log-meta">${dt}</div>
-            <div class="log-tags">${tags.join('')}</div>
+    let html = '';
+    groups.forEach((dayEntries, dayKey) => {
+      html += `
+        <div class="day-group">
+          <div class="day-header">
+            <span>${formatDayHeader(dayKey)}</span>
+            <span class="day-count">${dayEntries.length} mesure${dayEntries.length > 1 ? 's' : ''}</span>
           </div>
-          <button type="button" class="icon-btn" title="Supprimer" onclick="deleteEntry('${e.id}')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-          </button>
-        </div>
       `;
-    }).join('');
+
+      html += dayEntries.map(e => {
+        const st = getStatus(e.mgdl);
+        const timeStr = e.date.slice(11, 16);
+        const extras = [];
+        if (e.bolus) extras.push(`Rap. ${e.bolus}U`);
+        if (e.basal) extras.push(`Lente ${e.basal}U`);
+        if (e.carbs) extras.push(`${e.carbs}g gluc.`);
+        if (e.note) extras.push(escapeHTML(e.note));
+
+        return `
+          <div class="log-row">
+            <div class="log-main">
+              <span class="log-val">${fromMgdl(e.mgdl)} <small>${settings.unit}</small></span>
+              <span class="badge ${st.cls}">${st.label}</span>
+              <span class="log-time">${timeStr}</span>
+              <span class="log-ctx" title="${escapeHTML(e.context)}">${escapeHTML(e.context)}</span>
+              <div class="log-actions">
+                <button type="button" class="icon-btn edit" title="Modifier" aria-label="Modifier" onclick="startEdit('${e.id}')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button type="button" class="icon-btn del" title="Supprimer" aria-label="Supprimer" onclick="deleteEntry('${e.id}')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+            ${extras.length ? `<div class="log-sub">${extras.join(' · ')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      html += '</div>';
+    });
+
+    container.innerHTML = html;
   }
 
   async function saveSettings() {
@@ -1389,9 +1625,18 @@
       alert('Seuils invalides : le seuil hypo doit être inférieur au seuil hyper.');
       return;
     }
-    settings = { unit, hypoMgdl: Math.round(hypo), hyperMgdl: Math.round(hyper) };
+
+    settings = {
+      unit,
+      hypoMgdl: Math.round(hypo),
+      hyperMgdl: Math.round(hyper),
+      trackInsulin: document.getElementById('set-track-insulin').checked,
+      trackCarbs: document.getElementById('set-track-carbs').checked
+    };
+
     await idbPut('meta', { key: 'settings', value: settings });
     syncUIUnits();
+    syncOptionalFields();
     renderLastBadge();
     showToast('Paramètres enregistrés');
   }
@@ -1399,15 +1644,19 @@
   function printReport() {
     renderStats();
     renderHistory();
+    const fromVal = document.getElementById('filter-date-from').value;
+    const toVal = document.getElementById('filter-date-to').value;
+    const rangeInfo = (fromVal || toVal) ? ` · Période : ${fromVal || '...'} au ${toVal || '...'}` : '';
     document.getElementById('print-meta').textContent =
-      `Édité le ${new Date().toLocaleDateString('fr-FR')} · Unité : ${settings.unit} · Cible : ${fromMgdl(settings.hypoMgdl)} – ${fromMgdl(settings.hyperMgdl)} ${settings.unit}`;
+      `Édité le ${new Date().toLocaleDateString('fr-FR')} · Unité : ${settings.unit} · Cible : ${fromMgdl(settings.hypoMgdl)} – ${fromMgdl(settings.hyperMgdl)} ${settings.unit}${rangeInfo}`;
     window.print();
   }
 
   function exportCSV() {
-    if (entries.length === 0) return alert('Aucune donnée à exporter.');
+    const list = getFilteredHistory();
+    if (list.length === 0) return alert('Aucune donnée à exporter.');
     const header = `Date;Glycemie (${settings.unit});Statut;Contexte;Insuline Rapide (U);Insuline Lente (U);Glucides (g);Observation\n`;
-    const rows = entries.map(e => {
+    const rows = list.map(e => {
       const dt = parseLocalDT(e.date).toLocaleString('fr-FR');
       const st = getStatus(e.mgdl).label;
       const note = (e.note || '').replace(/;/g, ',').replace(/\n/g, ' ');
@@ -1418,7 +1667,7 @@
   }
 
   async function exportJSON() {
-    const payload = JSON.stringify({ version: 2, settings, entries }, null, 2);
+    const payload = JSON.stringify({ version: 4, settings, entries }, null, 2);
     downloadFile(payload, `glycosuivi_sauvegarde_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
     lastBackupDate = new Date().toISOString();
     await idbPut('meta', { key: 'lastBackup', value: lastBackupDate });
@@ -1438,14 +1687,14 @@
         await idbClear('entries');
         for (const item of data.entries) await idbPut('entries', item);
         if (data.settings) {
-          settings = data.settings;
+          settings = { ...DEFAULT_SETTINGS, ...data.settings };
           await idbPut('meta', { key: 'settings', value: settings });
         }
         entries = (await idbGetAll('entries')).sort((a, b) => parseLocalDT(b.date) - parseLocalDT(a.date));
         if (entries.length > 0) chartState.anchorDate = startOfDay(parseLocalDT(entries[0].date));
         syncUIUnits();
+        syncOptionalFields();
         renderLastBadge();
-        checkEmptyState();
         showToast('Sauvegarde restaurée');
       } catch {
         alert('Fichier de sauvegarde invalide.');
@@ -1459,8 +1708,8 @@
     if (!confirm('Effacer définitivement toutes les mesures locales ?')) return;
     await idbClear('entries');
     entries = [];
+    resetFormState();
     renderLastBadge();
-    checkEmptyState();
     checkBackupNotice();
     showToast('Données effacées');
   }
@@ -1493,52 +1742,6 @@
     URL.revokeObjectURL(url);
   }
 
-  // =========================================================
-  // 7. DONNÉES DE DÉMONSTRATION SUR 10 JOURS
-  // =========================================================
-  async function loadDemoData() {
-    const now = new Date();
-    const pattern = [
-      { h: 7,  m: 30, ctx: 'À jeun',      base: 102, b: 0, bas: 14, c: 0 },
-      { h: 10, m: 0,  ctx: 'Après repas', base: 148, b: 4, bas: 0,  c: 45 },
-      { h: 12, m: 30, ctx: 'Avant repas', base: 98,  b: 0, bas: 0,  c: 0 },
-      { h: 14, m: 45, ctx: 'Après repas', base: 168, b: 6, bas: 0,  c: 60 },
-      { h: 17, m: 30, ctx: 'Sport',       base: 78,  b: 0, bas: 0,  c: 15 },
-      { h: 20, m: 0,  ctx: 'Avant repas', base: 112, b: 0, bas: 0,  c: 0 },
-      { h: 22, m: 30, ctx: 'Coucher',     base: 126, b: 0, bas: 0,  c: 0 }
-    ];
-
-    const demo = [];
-    for (let dayOffset = 9; dayOffset >= 0; dayOffset--) {
-      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOffset);
-      pattern.forEach((p, idx) => {
-        const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), p.h, p.m);
-        if (dt > now) return;
-        const jitter = Math.round((Math.sin(dayOffset * 3 + idx) * 24) + (dayOffset === 1 && idx === 3 ? 35 : 0));
-        const val = Math.max(58, Math.min(245, p.base + jitter));
-        demo.push({
-          id: `demo_${dayOffset}_${idx}`,
-          mgdl: val,
-          context: p.ctx,
-          bolus: p.b || null,
-          basal: p.bas || null,
-          carbs: p.c || null,
-          date: `${toLocalDateStr(dt)}T${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')}`,
-          note: val < 70 ? 'Ressenti hypo' : ''
-        });
-      });
-    }
-
-    for (const item of demo) await idbPut('entries', item);
-    entries = (await idbGetAll('entries')).sort((a, b) => parseLocalDT(b.date) - parseLocalDT(a.date));
-    chartState.anchorDate = startOfDay(parseLocalDT(entries[0].date));
-
-    renderLastBadge();
-    checkEmptyState();
-    showToast('Données d’exemple chargées (10 jours)');
-  }
-
-  // Enregistrement optionnel du Service Worker (si hébergé en HTTPS)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
