@@ -160,6 +160,12 @@
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
 
+    .fade-input::placeholder {
+      color: #CBD5E1;
+      font-weight: 400;
+      opacity: 1;
+    }
+
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       padding: 6px 11px;
@@ -178,6 +184,12 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .date-obs-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .optional-metrics {
       display: grid;
@@ -231,9 +243,27 @@
     .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
     .btn-outline:active { background: var(--surface-alt); }
     .btn-danger { background: var(--hypo-bg); color: var(--hypo); border-color: #FECACA; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; width: auto; }
 
-    .form-actions { display: flex; gap: 8px; margin-top: 4px; }
+    /* Bouton carré icône centrée pour Enregistrer / Annuler */
+    .form-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .btn-square {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-square.btn-outline { border-color: var(--border); }
 
     .header-actions { display: flex; align-items: center; gap: 6px; }
     .icon-tool-btn {
@@ -250,7 +280,7 @@
     }
     .icon-tool-btn:active { background: var(--surface-alt); }
 
-    /* Statuts cliniques */
+    /* Statuts cliniques (badges et encadrement) */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -416,7 +446,7 @@
       align-items: flex-end;
     }
 
-    /* Journal compact regroupé par jour */
+    /* Journal compact regroupé par jour avec mesure encadrée */
     .day-group { margin-bottom: 10px; }
     .day-group:last-child { margin-bottom: 0; }
     .day-header {
@@ -434,28 +464,37 @@
     .day-header span.day-count { font-weight: 500; font-size: 0.72rem; }
 
     .log-row {
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-bottom: 1px solid #F1F5F9;
     }
     .log-row:last-child { border-bottom: none; }
     .log-main {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
-    .log-val {
-      font-size: 0.95rem;
+    .log-val-box {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.92rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      color: var(--text);
+      border: 1.5px solid;
     }
-    .log-val small {
-      font-size: 0.68rem;
+    .log-val-box small {
+      font-size: 0.66rem;
       font-weight: 500;
-      color: var(--muted);
+      opacity: 0.85;
     }
+    .log-val-box.box-hypo { border-color: var(--hypo); background: var(--hypo-bg); color: var(--hypo); }
+    .log-val-box.box-target { border-color: var(--target); background: var(--target-bg); color: var(--target); }
+    .log-val-box.box-hyper { border-color: var(--hyper); background: var(--hyper-bg); color: var(--hyper); }
+
     .log-time {
       font-size: 0.78rem;
       color: var(--muted);
@@ -573,14 +612,14 @@
 
   <div id="backup-notice" class="notice-bar">
     <span id="backup-notice-text">Pensez à exporter une sauvegarde JSON de vos mesures.</span>
-    <button type="button" class="btn btn-outline btn-sm" onclick="switchView('settings')">Sauvegarder</button>
+    <button type="button" class="btn btn-outline" style="width:auto; padding:6px 10px; font-size:0.8rem;" onclick="switchView('settings')">Sauvegarder</button>
   </div>
 
   <!-- VUE 1 : SAISIE / ÉDITION -->
   <section id="view-add" class="view active">
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title" id="form-card-title">Nouvelle mesure</h2>
+        <h2 class="card-title" id="form-card-title">Glycémie</h2>
         <span id="last-reading-badge"></span>
       </div>
 
@@ -615,20 +654,18 @@
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label class="lbl">Date et heure</label>
-            <input type="datetime-local" id="inp-date" required />
-          </div>
-          <div>
-            <label class="lbl">Observation</label>
-            <input type="text" id="inp-note" placeholder="Optionnel" maxlength="100" />
-          </div>
+        <div class="date-obs-row">
+          <input type="datetime-local" id="inp-date" aria-label="Date et heure" required />
+          <input type="text" id="inp-note" class="fade-input" placeholder="Observations" aria-label="Observations" maxlength="100" />
         </div>
 
         <div class="form-actions">
-          <button type="button" class="btn btn-outline" id="btn-cancel-edit" style="display:none; flex:1;" onclick="cancelEdit()">Annuler</button>
-          <button type="submit" class="btn btn-primary" id="btn-submit-entry" style="flex:2;">Enregistrer la mesure</button>
+          <button type="button" class="btn-square btn-outline" id="btn-cancel-edit" style="display:none;" title="Annuler" aria-label="Annuler la modification" onclick="cancelEdit()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <button type="submit" class="btn-square btn-primary" id="btn-submit-entry" title="Enregistrer la mesure" aria-label="Enregistrer la mesure">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
         </div>
       </form>
     </div>
@@ -974,9 +1011,9 @@
     return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
   function getStatus(mgdl) {
-    if (mgdl < settings.hypoMgdl) return { key: 'hypo', label: 'Hypo', cls: 'badge-hypo', color: '#DC2626' };
-    if (mgdl > settings.hyperMgdl) return { key: 'hyper', label: 'Hyper', cls: 'badge-hyper', color: '#D97706' };
-    return { key: 'target', label: 'Cible', cls: 'badge-target', color: '#15803D' };
+    if (mgdl < settings.hypoMgdl) return { key: 'hypo', label: 'Hypo', cls: 'badge-hypo', boxCls: 'box-hypo', color: '#DC2626' };
+    if (mgdl > settings.hyperMgdl) return { key: 'hyper', label: 'Hyper', cls: 'badge-hyper', boxCls: 'box-hyper', color: '#D97706' };
+    return { key: 'target', label: 'Cible', cls: 'badge-target', boxCls: 'box-target', color: '#15803D' };
   }
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -1137,7 +1174,8 @@
 
     editingId = id;
     document.getElementById('form-card-title').textContent = 'Modifier la mesure';
-    document.getElementById('btn-submit-entry').textContent = 'Mettre à jour';
+    document.getElementById('btn-submit-entry').title = 'Mettre à jour';
+    document.getElementById('btn-submit-entry').setAttribute('aria-label', 'Mettre à jour');
     document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
 
     document.getElementById('inp-gly').value = fromMgdl(entry.mgdl);
@@ -1160,8 +1198,9 @@
 
   function resetFormState() {
     editingId = null;
-    document.getElementById('form-card-title').textContent = 'Nouvelle mesure';
-    document.getElementById('btn-submit-entry').textContent = 'Enregistrer la mesure';
+    document.getElementById('form-card-title').textContent = 'Glycémie';
+    document.getElementById('btn-submit-entry').title = 'Enregistrer la mesure';
+    document.getElementById('btn-submit-entry').setAttribute('aria-label', 'Enregistrer la mesure');
     document.getElementById('btn-cancel-edit').style.display = 'none';
 
     document.getElementById('inp-gly').value = '';
@@ -1498,8 +1537,8 @@
       const dt = parseLocalDT(e.date).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
       const st = getStatus(e.mgdl);
       const extras = [];
-      if (e.bolus) extras.push(`Rap. ${e.bolus}U`);
-      if (e.carbs) extras.push(`${e.carbs}g`);
+      if (settings.trackInsulin && e.bolus) extras.push(`Rap. ${e.bolus}U`);
+      if (settings.trackCarbs && e.carbs) extras.push(`${e.carbs}g`);
       document.getElementById('chart-inspector').innerHTML = `
         <span><strong>${fromMgdl(e.mgdl)} ${settings.unit}</strong> <span class="badge ${st.cls}">${st.label}</span> · ${escapeHTML(e.context)}</span>
         <span>${dt}${extras.length ? ' · ' + extras.join(' / ') : ''}</span>
@@ -1562,7 +1601,6 @@
       return;
     }
 
-    // Regroupement par jour (mise en facteur de la date)
     const groups = new Map();
     list.forEach(e => {
       const dayKey = e.date.slice(0, 10);
@@ -1583,17 +1621,21 @@
       html += dayEntries.map(e => {
         const st = getStatus(e.mgdl);
         const timeStr = e.date.slice(11, 16);
+
+        // N'affiche insuline / glucides que si cochés dans les réglages ; n'affiche jamais les observations dans le journal
         const extras = [];
-        if (e.bolus) extras.push(`Rap. ${e.bolus}U`);
-        if (e.basal) extras.push(`Lente ${e.basal}U`);
-        if (e.carbs) extras.push(`${e.carbs}g gluc.`);
-        if (e.note) extras.push(escapeHTML(e.note));
+        if (settings.trackInsulin) {
+          if (e.bolus) extras.push(`Rap. ${e.bolus}U`);
+          if (e.basal) extras.push(`Lente ${e.basal}U`);
+        }
+        if (settings.trackCarbs && e.carbs) {
+          extras.push(`${e.carbs}g gluc.`);
+        }
 
         return `
           <div class="log-row">
             <div class="log-main">
-              <span class="log-val">${fromMgdl(e.mgdl)} <small>${settings.unit}</small></span>
-              <span class="badge ${st.cls}">${st.label}</span>
+              <span class="log-val-box ${st.boxCls}" title="${st.label}">${fromMgdl(e.mgdl)} <small>${settings.unit}</small></span>
               <span class="log-time">${timeStr}</span>
               <span class="log-ctx" title="${escapeHTML(e.context)}">${escapeHTML(e.context)}</span>
               <div class="log-actions">
@@ -1667,7 +1709,7 @@
   }
 
   async function exportJSON() {
-    const payload = JSON.stringify({ version: 4, settings, entries }, null, 2);
+    const payload = JSON.stringify({ version: 5, settings, entries }, null, 2);
     downloadFile(payload, `glycosuivi_sauvegarde_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
     lastBackupDate = new Date().toISOString();
     await idbPut('meta', { key: 'lastBackup', value: lastBackupDate });
